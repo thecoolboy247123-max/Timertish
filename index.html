@@ -3,15 +3,15 @@
 <meta name="description" content="A speedcubing timer with scrambles, ao5/ao12 stats, a solve history, and an OLL and PLL algorithm reference.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="style.css"></head><body>
-<header><h1>Cube Timer</h1><nav><button class="on" data-tab="timer">Timer</button><button data-tab="oll">OLL</button><button data-tab="pll">PLL</button></nav></header>
+<div class="app">
+<nav><button class="on" data-tab="timer" title="Timer" aria-label="Timer"><svg viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.5M9.5 3h5M12 3v3"/></svg></button><button data-tab="algs" title="Algorithms" aria-label="Algorithms"><svg viewBox="0 0 24 24"><path d="M12 2.5l8.5 4.75v9.5L12 21.5l-8.5-4.75v-9.5z"/><path d="M3.5 7.25L12 12l8.5-4.75M12 12v9.5"/><path d="M9.17 4.08l8.5 4.75M6.33 5.67l8.5 4.75M14.83 4.08l-8.5 4.75M17.67 5.67l-8.5 4.75" stroke-width="1.1" opacity=".55"/></svg></button></nav>
 <main>
 <section id="timer">
-<div id="scr"></div>
-<div id="zone"><div id="time">0.00</div><p id="hint">Hold space (or touch and hold) until it turns green, then release to start. Press any key to stop.</p></div>
-<div id="stats"><div><small>Best</small><b id="best">–</b></div><div><small>ao5</small><b id="ao5">–</b></div><div><small>ao12</small><b id="ao12">–</b></div><div><small>Mean</small><b id="mean">–</b></div><div><small>Solves</small><b id="cnt">0</b></div></div>
-<div id="lh"><h2>Solves</h2><button id="clr">Clear session</button></div><ol id="list"></ol>
+<div id="center"><div id="scr"></div><div id="zone"><div id="time">0.00</div><p id="hint">Hold space (or touch and hold) until it turns green, then release to start. Press any key to stop.</p></div><div id="stats"><div><small>Best</small><b id="best">–</b></div><div><small>ao5</small><b id="ao5">–</b></div><div><small>ao12</small><b id="ao12">–</b></div><div><small>Mean</small><b id="mean">–</b></div><div><small>Solves</small><b id="cnt">0</b></div></div></div>
+<aside id="solves"><div id="lh"><h2>Solves</h2><button id="clr">Clear session</button></div><ol id="list"></ol></aside>
 </section>
-<section id="oll" hidden><input class="q" placeholder="Search OLL (for example 21)"><div class="g"></div></section>
-<section id="pll" hidden><input class="q" placeholder="Search PLL (for example Ua)"><div class="g"></div></section>
+<section id="algs" hidden><input class="q" placeholder="Search algorithms (for example OLL 21 or Ua Perm)"><div class="chips" id="chips"></div><h2>OLL</h2><div class="g" id="goll"></div><h2>PLL</h2><div class="g" id="gpll"></div></section>
 </main>
+</div>
+<div id="dlg" hidden><div class="box"><div id="dn"></div><div id="dt"></div><div id="ds"></div><div class="acts"><button data-a="p" id="dp">+2</button><button data-a="d" id="dd">DNF</button><button data-a="x">Delete</button><span class="sp"></span><button data-a="c">Close</button></div></div></div>
 <script src="script.js"></script></body></html>

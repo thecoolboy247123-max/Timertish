@@ -1,21 +1,22 @@
 # Cube Timer
 
-A simple speedcubing timer that runs entirely in the browser. No build step and no dependencies.
+A sleek speedcubing timer that runs entirely in the browser. No build step and no dependencies.
 
 ## Features
 
+- Slim icon sidebar on the left: **Timer** and **Algorithms**
 - Hold **Space** (or touch and hold) until the time turns green, release to start, press any key to stop
 - Random 20-move 3x3 scramble for every solve
 - Best, ao5, ao12, mean and solve count
-- Solve history with +2, DNF and delete
-- OLL (57) and PLL (21) case reference with diagrams and algorithms, plus search
+- Solve history panel on the right; click a solve to see its scramble and set +2, DNF or delete
+- Algorithms tab with all 57 OLL and 21 PLL cases, diagrams, algorithms, search and filters (OLL, PLL, Dot, Line, L-shape, Cross, Edges only, Corners only, Adjacent swap, Diagonal swap, G perms)
 - Solves are saved in your browser (`localStorage`)
 
 ## Files
 
 | File | Purpose |
 |---|---|
-| `index.html` | Page layout |
+| `index.html` | Page layout and sidebar |
 | `style.css` | Dark theme and layout |
 | `script.js` | Timer, stats, scrambles, and the OLL/PLL case data |
 
