@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Cube Timer</title>
+<meta name="description" content="A speedcubing timer with scrambles, ao5/ao12 stats, a solve history, and an OLL and PLL algorithm reference.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="style.css"></head><body>
+<header><h1>Cube Timer</h1><nav><button class="on" data-tab="timer">Timer</button><button data-tab="oll">OLL</button><button data-tab="pll">PLL</button></nav></header>
+<main>
+<section id="timer">
+<div id="scr"></div>
+<div id="zone"><div id="time">0.00</div><p id="hint">Hold space (or touch and hold) until it turns green, then release to start. Press any key to stop.</p></div>
+<div id="stats"><div><small>Best</small><b id="best">–</b></div><div><small>ao5</small><b id="ao5">–</b></div><div><small>ao12</small><b id="ao12">–</b></div><div><small>Mean</small><b id="mean">–</b></div><div><small>Solves</small><b id="cnt">0</b></div></div>
+<div id="lh"><h2>Solves</h2><button id="clr">Clear session</button></div><ol id="list"></ol>
+</section>
+<section id="oll" hidden><input class="q" placeholder="Search OLL (for example 21)"><div class="g"></div></section>
+<section id="pll" hidden><input class="q" placeholder="Search PLL (for example Ua)"><div class="g"></div></section>
+</main>
+<script src="script.js"></script></body></html>
