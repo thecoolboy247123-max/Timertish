@@ -2,7 +2,70 @@
 <html lang="en"><head><meta charset="utf-8"><title>Cube Timer</title>
 <meta name="description" content="A speedcubing timer with scrambles, ao5/ao12 stats, a solve history, and an OLL and PLL algorithm reference.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="style.css"></head><body>
+<style>
+:root{color-scheme:dark;--bg:#07080d;--card:#10121b;--line:#1d2132;--tx:#eef0f8;--mu:#8a91ad;--y:#ffd642;--g:#34d17b;--r:#ff5a5f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button{font:inherit;color:var(--mu);background:none;border:0;border-radius:10px;padding:8px 16px;cursor:pointer}
+.app{display:grid;grid-template-columns:64px minmax(0,1fr);min-height:100vh}
+nav{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 0;background:#0a0b12;border-right:1px solid var(--line);transition:opacity .2s}
+nav button{position:relative;width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:14px;color:var(--mu);transition:background .15s,color .15s}
+nav button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button:hover{background:var(--line);color:var(--tx)}
+nav button.on{color:var(--y);background:#171a2a}
+nav button.on:before{content:"";position:absolute;left:-10px;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:var(--y);box-shadow:0 0 10px var(--y)}
+@media(max-width:560px){.app{grid-template-columns:52px minmax(0,1fr)}nav{padding-top:14px}nav button{width:40px;height:40px}nav button.on:before{left:-6px}}
+.q+h2,.g+h2{margin-top:26px}.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}.chip{border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px;background:var(--card)}.chip:hover{color:var(--tx)}.chip.on{color:#07080d;background:var(--y);border-color:var(--y)}
+#algs h2{font-size:16px;margin:0 0 10px}
+main{width:100%;min-width:0}
+#scr{font:600 clamp(17px,3.2vw,26px)/1.5 ui-monospace,"SF Mono",Menlo,Consolas,monospace;text-align:center;padding:0 8px;color:var(--tx);transition:opacity .2s}
+#zone{text-align:center;padding:14px 0;user-select:none;touch-action:none;cursor:pointer;border-radius:28px}
+#time{font:700 clamp(64px,18vw,150px)/1 ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;transition:color .1s}
+#time.hold{color:var(--r)}#time.ready{color:var(--g);text-shadow:0 0 30px rgba(52,209,123,.5)}
+#hint{color:var(--mu);margin:10px 0 0;transition:opacity .2s}
+#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;transition:opacity .2s}
+#stats div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px}
+#stats small{display:block;color:var(--mu);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+#stats b{font:600 22px ui-monospace,Menlo,Consolas,monospace}
+#lh{display:flex;justify-content:space-between;align-items:center;margin:0 0 12px}#lh h2{font-size:16px;margin:0}
+#list{list-style:none;margin:0;padding:0 4px 0 0;flex:1;min-height:0;overflow-y:auto}
+#list li{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 12px;margin-bottom:6px}
+#list li b{color:var(--mu);width:34px;font-weight:500}#list li .t{flex:1;font:600 17px ui-monospace,Menlo,Consolas,monospace}#list li .a{color:var(--mu);font:14px ui-monospace,Menlo,Consolas,monospace;width:70px;text-align:right}
+#list button,#clr{padding:4px 10px;border:1px solid var(--line);font-size:13px}#list button.on{color:var(--y);border-color:var(--y)}
+body.running nav,body.running #scr,body.running #stats,body.running #solves,body.running #hint{opacity:0;pointer-events:none}
+#timer{display:grid;grid-template-columns:minmax(0,1fr) 316px;min-height:100vh}
+#solves{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px 16px;height:calc(100vh - 32px);margin:16px 16px 16px 0;position:sticky;top:16px;transition:opacity .2s}
+#center{display:flex;flex-direction:column;justify-content:center;gap:18px;min-width:0;padding:20px 28px}
+#algs{max-width:1000px;margin:0 auto;padding:24px 24px 40px}
+#list li{background:var(--bg);padding:10px 14px;gap:10px}#list li.empty{justify-content:center;color:var(--mu);border-style:dashed;cursor:default;font-size:14px;padding:22px 14px}#list li.empty:hover{border-color:var(--line)}#list li b{width:26px}#list li .a{width:58px;font-size:14px}#list button{padding:3px 8px;font-size:12px}
+@media(max-width:900px){#timer{grid-template-columns:minmax(0,1fr);min-height:0}#center{min-height:calc(100vh - 60px)}#solves{height:auto;max-height:60vh;position:static;margin:0 16px 16px}}
+#list li{cursor:pointer}#list li:hover{border-color:var(--y)}
+#dlg{position:fixed;inset:0;background:rgba(3,4,8,.72);backdrop-filter:blur(6px);display:grid;place-items:center;z-index:10;padding:20px}
+#dlg .box{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:22px;width:min(440px,100%)}
+#dn{color:var(--mu);font-size:13px;text-transform:uppercase;letter-spacing:.08em}
+#dt{font:700 46px ui-monospace,Menlo,Consolas,monospace;margin:4px 0 14px}
+#ds{font:600 15px/1.6 ui-monospace,Menlo,Consolas,monospace;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px;word-break:break-word}
+.acts{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}.acts button{border:1px solid var(--line);padding:8px 14px}.acts button:hover{color:var(--tx)}.acts button.on{color:var(--y);border-color:var(--y)}.acts .sp{flex:1}
+.q{width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;color:var(--tx);font:inherit;padding:12px 16px;margin-bottom:14px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.c{background:linear-gradient(145deg,#0a0b12,#141728);border:1px solid var(--line);border-radius:26px;padding:14px;text-align:center}
+.c svg{width:100%;max-width:130px}.c .n{font-weight:700;margin:6px 0 4px}.c code{display:block;color:var(--mu);font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;word-break:break-word}
+
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+main>section:not([hidden]){animation:in .35s cubic-bezier(.2,.7,.2,1)}
+button{transition:background .2s,color .2s,border-color .2s,transform .15s cubic-bezier(.2,.8,.2,1),box-shadow .2s}
+nav button{transition:background .2s,color .2s,transform .15s cubic-bezier(.2,.8,.2,1)}
+button:active{transform:scale(.93)}.chip:hover{transform:translateY(-1px)}
+.c{transition:transform .25s cubic-bezier(.2,.8,.2,1),border-color .25s,box-shadow .25s;animation:pop .35s cubic-bezier(.2,.8,.2,1)}
+.c:hover{transform:translateY(-4px);border-color:#2c3350;box-shadow:0 14px 30px rgba(0,0,0,.45),0 0 0 1px rgba(255,214,66,.12)}
+#list li{transition:border-color .2s,transform .2s cubic-bezier(.2,.8,.2,1),background .2s}#list li:hover{transform:translateX(-3px)}#list li.empty:hover{transform:none}
+#stats div{transition:border-color .2s,transform .2s cubic-bezier(.2,.8,.2,1)}#stats div:hover{border-color:#2c3350;transform:translateY(-2px)}
+#dlg:not([hidden]){animation:fade .2s ease-out}#dlg:not([hidden]) .box{animation:pop .28s cubic-bezier(.2,.8,.2,1)}
+#time{transition:color .15s,transform .25s cubic-bezier(.2,.8,.2,1),text-shadow .25s}#time.hold{transform:scale(.97)}#time.ready{transform:scale(1.04)}
+@media(prefers-reduced-motion:reduce){*,*:before{animation:none!important;transition:none!important}}
+</style></head><body>
 <div class="app">
 <nav><button class="on" data-tab="timer" title="Timer" aria-label="Timer"><svg viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.5M9.5 3h5M12 3v3"/></svg></button><button data-tab="algs" title="Algorithms" aria-label="Algorithms"><svg viewBox="0 0 24 24"><path d="M12 2.5l8.5 4.75v9.5L12 21.5l-8.5-4.75v-9.5z"/><path d="M3.5 7.25L12 12l8.5-4.75M12 12v9.5"/><path d="M9.17 4.08l8.5 4.75M6.33 5.67l8.5 4.75M14.83 4.08l-8.5 4.75M17.67 5.67l-8.5 4.75" stroke-width="1.1" opacity=".55"/></svg></button></nav>
 <main>
@@ -14,4 +77,52 @@
 </main>
 </div>
 <div id="dlg" hidden><div class="box"><div id="dn"></div><div id="dt"></div><div id="ds"></div><div class="acts"><button data-a="p" id="dp">+2</button><button data-a="d" id="dd">DNF</button><button data-a="x">Delete</button><span class="sp"></span><button data-a="c">Close</button></div></div></div>
-<script src="script.js"></script></body></html>
+<script>
+const OLL=[[1, "....y.....y..y.yyyyyy", "R U2 R2 F R F' U2 R' F R F'", "Dot"], [2, "....y.....yy.yyyyy.y.", "F R U R' U' F' f R U R' U' f'", "Dot"], [3, "....y...yyy..y..yyyy.", "f R U R' U' f' U' F R U R' U' F'", "Dot"], [4, "..y.y.....y.yy.yy..yy", "f R U R' U' f' U F R U R' U' F'", "Dot"], [5, "....yy.yyyy.....yyy..", "r' U2 R U R' U r", "L-shape"], [6, ".yy.yy......yy.yy...y", "r U2 R' U' R U' r'", "L-shape"], [7, ".y.yy.y..y...yy...yy.", "r U R' U R U2 r'", "L-shape"], [8, "y..yy..y..yyy......yy", "r' U' R U' R' U2 r", "L-shape"], [9, ".y.yy...y..yyy.y...y.", "R U R' U' R' F R2 U R' U' F'", "L-shape"], [10, "..yyy..y.yy...y..y.y.", "R U R' U R' F R F' R U2 R'", "L-shape"], [11, ".yyyy....y...yy..y.y.", "r U R' U R' F R F' R U2 r'", "L-shape"], [12, "yy..yy.....yyy..y...y", "M' R' U' R U' R' U2 R U' M", "L-shape"], [13, "...yyyy..yy..yy...y..", "F U R U' R2 F' R U R U' R'", "Line"], [14, "...yyy..y.yyyy.y.....", "R' F R U R' F' R F U' F'", "Line"], [15, "...yyy..yyy..y...yy..", "r' U' r R' U' R U r' U r", "Line"], [16, "..yyyy....y.yy.y....y", "r U r' R U R' U' r U' r'", "Line"], [17, "y...y...y.yy.y..yy.y.", "R U R' U R' F R F' U2 R' F R F'", "Dot"], [18, "y.y.y.....y.yyy.y..y.", "r U R' U R U2 r2 U' R U' R' U2 r", "Dot"], [19, "y.y.y.....y..y..yy.yy", "r' R U R U R' U' M' R' F R F'", "Dot"], [20, "y.y.y.y.y.y..y..y..y.", "M U R U R' U' M2 U R U' r'", "Dot"], [21, ".y.yyy.y.......y.yy.y", "R U R' U R U' R' U R U2 R'", "Cross"], [22, ".y.yyy.y...y..yy.y...", "R U2 R2 U' R2 U' R2 U2 R", "Cross"], [23, ".y.yyyyyyy.y.........", "R2 D' R U2 R' D R U2 R", "Cross"], [24, ".yyyyy.yyy..y........", "r U R' U' r' F R F'", "Cross"], [25, ".yyyyyyy......yy.....", "F' r U R' U' r' F R", "Cross"], [26, ".yyyyy.y....y..y....y", "R U2 R' U' R U' R'", "Cross"], [27, ".y.yyyyy.y....y...y..", "R U R' U R U2 R'", "Cross"], [28, "yyyyy.y.y....y.....y.", "r U R' U' r' R U R U' R'", "L-shape"], [29, ".yyyy...yy..yy.....y.", "R U R' U' R U' R' F' U' F R U R'", "L-shape"], [30, ".y.yy.y.y....y.y..yy.", "F R' F R2 U' R' U' R U R' F2", "L-shape"], [31, ".yy.yy..yy..yy..y....", "R' U' F U R U' R' F' R", "L-shape"], [32, "..y.yy.yyyy.y...y....", "R U B' U' R' U R B R'", "L-shape"], [33, "..yyyy..yyy.yy.......", "R U R' U' R' F R F'", "Line"], [34, "...yyyy.y.y..y.y..y..", "R U R2 U' R' F R U R U' F'", "Line"], [35, "y...yy.yy.y.y...y.y..", "R U2 R2 F R F' R U2 R'", "L-shape"], [36, "y..yy..yy.y.y.....yy.", "R' U' R U' R' U R U R B' R' B", "L-shape"], [37, "yy.yy...y...yy....yy.", "F R' F' R U R U' R'", "L-shape"], [38, ".yyyy.y..y...y.....yy", "R U R' U R U' R' U' R' F R F'", "L-shape"], [39, "..yyyyy...y..yyy.....", "R U R' F' U' F U R U2 R'", "Line"], [40, "y..yyy..y.yy.y...y...", "R' F R U R' U' F' U R", "Line"], [41, ".y.yy.y.yy.y.y.....y.", "R U R' U R U2 R' F R U R' U' F'", "L-shape"], [42, "y.yyy..y..y.y.y....y.", "R' U' R U' R' U2 R F R U R' U' F'", "L-shape"], [43, "yyyyy.......yyy....y.", "R' U' F' U F R", "L-shape"], [44, "yy.yy.y......y....yyy", "F U R U' R' F'", "L-shape"], [45, "..yyyy..y.y..y.y.y...", "F R U R' U' F'", "Line"], [46, "yy..y.yy........y.yyy", "R' U' R' F R F' U R", "Line"], [47, ".y..yy...y..yy..y.y.y", "R' U' R' F R F' R' F R F' U R", "L-shape"], [48, ".y.yy......y.yyy.y.y.", "F R U R' U' R U R' U' F'", "L-shape"], [49, "...yy..y.yy.y.....yyy", "R B' R2 F R2 B R2 F' R", "L-shape"], [50, ".y.yy....y..yy....yyy", "R' F R2 B' R2 F' R2 B R'", "L-shape"], [51, "...yyy...yy.yy....y.y", "F U R U' R' U R U' R' F'", "Line"], [52, ".y..y..y...y..yyyy.y.", "R' F' U' F U' R U R' U R", "Line"], [53, "....yy.y..y....yyyy.y", "r' U' R U' R' U R U' R' U2 r", "L-shape"], [54, ".y..yy.......y.yyyy.y", "r U R' U R U' R' U R U2 r'", "L-shape"], [55, ".y..y..y.......yyyyyy", "R U2 R2 U' R U' R' U2 F R F'", "Line"], [56, "...yyy....y..y.y.yy.y", "r U r' U R U' R' U R U' R' r U' r'", "Line"], [57, "y.yyyyy.y.y..y.......", "R U R' U' M' U R U' r'", "Line"]],PLL=[["Aa", "yyyyyyyyyoboggbbrrgor", "x R' U R' D2 R U' R' D2 R2 x'", "Corners only"], ["Ab", "yyyyyyyyygbrggoorrbob", "x R2 D2 R U R' D2 R U' R x'", "Corners only"], ["E", "yyyyyyyyyrborgogrbgob", "x' R U' R' D R U R' D' R U R' D R U' R' D' x", "Corners only"], ["F", "yyyyyyyyybgogborrrgob", "R' U' F' R U R' U' R' F R2 U' R' U' R U R' U R", "Adjacent swap"], ["Ga", "yyyyyyyyyorgrggbobrbo", "R2 U R' U R' U' R U' R2 D U' R' U R D' U", "G perms"], ["Gb", "yyyyyyyyyobgrogbgbrro", "R' U' R U D' R2 U R' U R U' R U' R2 D U", "G perms"], ["Gc", "yyyyyyyyyoggrogbrbrbo", "R2 U' R U' R U R' U R2 D' U R U' R' D U", "G perms"], ["Gd", "yyyyyyyyyorgrbgbgbroo", "R U R' U' D R2 U' R U' R' U R' U R2 D' U", "G perms"], ["H", "yyyyyyyyybgbgbgrororo", "M2 U M2 U2 M2 U M2", "Edges only"], ["Ja", "yyyyyyyyybooggorrrgbb", "x R2 F R F' R U2 r' U r U2 x'", "Adjacent swap"], ["Jb", "yyyyyyyyybbogoorrrggb", "R U R' F' R U R' U' R' F R2 U' R' U'", "Adjacent swap"], ["Na", "yyyyyyyyybbgbggroorro", "R U R' U R U R' F' R U R' U' R' F R2 U' R' U2 R U' R'", "Diagonal swap"], ["Nb", "yyyyyyyyygbbggboororr", "R' U R U' R' F' U' F R U R' F R' F' R U' R", "Diagonal swap"], ["Ra", "yyyyyyyyybroggorbrgob", "R U' R' U' R U R D R' U' R D' R' U2 R' U'", "Adjacent swap"], ["Rb", "yyyyyyyyyobrgogbrrbgo", "R' U2 R U2 R' F R U R' U' R' F' R2 U'", "Adjacent swap"], ["T", "yyyyyyyyybboggororgrb", "R U R' U' R' F R2 U' R' U' R U R' F'", "Adjacent swap"], ["Ua", "yyyyyyyyybbbgogrgroro", "M2 U M U2 M' U M2", "Edges only"], ["Ub", "yyyyyyyyybbbgrgrorogo", "M2 U' M U2 M' U' M2", "Edges only"], ["V", "yyyyyyyyygobggborrobr", "R' U R' U' y R' F' R2 U' R' U R' F R F", "Diagonal swap"], ["Y", "yyyyyyyyygrbggbobroor", "F R U' R' U' R U R' F' R U R' U' R' F R F'", "Diagonal swap"], ["Z", "yyyyyyyyybobgrgrgrobo", "M' U M2 U M2 U M' U2 M2 U'", "Edges only"]];
+const $=s=>document.querySelector(s);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let solves=store.get('solves',[]),scr='',tab='timer';
+const val=s=>s.p===2?Infinity:s.t+(s.p===1?2000:0);
+function fmt(ms){if(ms==null)return '–';if(ms===Infinity)return 'DNF';const s=ms/1000;if(s>=60){const m=Math.floor(s/60);return m+':'+(s%60).toFixed(2).padStart(5,'0')}return s.toFixed(2)}
+function fx(el,y,x){el&&el.animate([{opacity:0,transform:`translate(${x||0}px,${y||0}px)`},{opacity:1,transform:'none'}],{duration:320,easing:'cubic-bezier(.2,.8,.2,1)'})}
+function newScr(){const F=['R','L','U','D','F','B'],ax={R:0,L:0,U:0+0,D:1,F:2,B:2};ax.L=0;ax.U=1;ax.D=1;const h=[],o=[];
+ while(h.length<20){const f=F[Math.random()*6|0],n=h.length;if(n&&h[n-1]===f)continue;if(n>1&&ax[h[n-1]]===ax[f]&&ax[h[n-2]]===ax[f])continue;h.push(f);o.push(f+['',"'",'2'][Math.random()*3|0])}
+ scr=o.join(' ');$('#scr').textContent=scr;fx($('#scr'),6)}
+function avg(n,end){if(end<n)return null;const v=solves.slice(end-n,end).map(val).sort((a,b)=>a-b);if(v.filter(x=>x===Infinity).length>1)return Infinity;const m=v.slice(1,-1);return m.reduce((a,b)=>a+b,0)/m.length}
+function render(){const f=solves.map(val).filter(isFinite);$('#best').textContent=f.length?fmt(Math.min(...f)):'–';
+ $('#ao5').textContent=fmt(avg(5,solves.length));$('#ao12').textContent=fmt(avg(12,solves.length));
+ $('#mean').textContent=f.length?fmt(f.reduce((a,b)=>a+b,0)/f.length):'–';$('#cnt').textContent=solves.length;
+ $('#list').innerHTML=solves.map((s,i)=>`<li data-i="${i}"><b>${i+1}</b><span class="t">${fmt(val(s))}${s.p===1?'+':''}</span><span class="a">${fmt(avg(5,i+1))}</span></li>`).reverse().join('')||'<li class="empty">Your solves will show up here</li>'}
+$('#list').onclick=e=>{const li=e.target.closest('li');if(li&&li.dataset.i)openS(+li.dataset.i)};
+let sel=-1;const dlg=$('#dlg');
+function openS(i){sel=i;const s=solves[i];$('#dn').textContent='Solve '+(i+1);$('#dt').textContent=fmt(val(s))+(s.p===1?'+':'');$('#ds').textContent=s.s;$('#dp').classList.toggle('on',s.p===1);$('#dd').classList.toggle('on',s.p===2);dlg.hidden=false}
+dlg.onclick=e=>{if(e.target===dlg||e.target.dataset.a==='c'){dlg.hidden=true;return}const a=e.target.dataset.a;if(!a)return;const s=solves[sel];
+ if(a==='x'){solves.splice(sel,1);dlg.hidden=true}else s.p=s.p===(a==='p'?1:2)?0:(a==='p'?1:2);store.set('solves',solves);render();if(!dlg.hidden)openS(sel)};
+let cf=0;$('#clr').onclick=e=>{if(!cf){cf=1;e.target.textContent='Sure?';setTimeout(()=>{cf=0;e.target.textContent='Clear session'},3000)}else{solves=[];store.set('solves',solves);cf=0;e.target.textContent='Clear session';render();$('#time').textContent='0.00'}};
+// timer
+let st='idle',t0=0,hold=0,raf=0;const disp=$('#time');
+function cls(c){disp.className=c}
+function tick(){disp.textContent=fmt(performance.now()-t0);raf=requestAnimationFrame(tick)}
+function down(){if(st==='run')return stop();if(st!=='idle')return;st='hold';cls('hold');hold=setTimeout(()=>{st='ready';cls('ready')},300)}
+function up(){if(st==='ready'){st='run';t0=performance.now();cls('');document.body.classList.add('running');tick()}else if(st==='hold'){clearTimeout(hold);st='idle';cls('')}else if(st==='stopped')st='idle'}
+function stop(){cancelAnimationFrame(raf);const t=Math.floor((performance.now()-t0)/10)*10;st='stopped';document.body.classList.remove('running');
+ solves.push({t,p:0,s:scr});store.set('solves',solves);disp.textContent=fmt(t);render();newScr();document.querySelectorAll('#stats b').forEach(b=>fx(b,5));fx($('#list li'),0,16)}
+addEventListener('keydown',e=>{if(e.key==='Escape')dlg.hidden=true;if(tab!=='timer'||!dlg.hidden||/INPUT/.test(e.target.tagName)||e.repeat)return;if(st==='run'){e.preventDefault();return stop()}if(e.code==='Space'){e.preventDefault();down()}});
+addEventListener('keyup',e=>{if(tab==='timer'&&dlg.hidden&&e.code==='Space'){e.preventDefault();up()}});
+const z=$('#zone');z.addEventListener('pointerdown',e=>{e.preventDefault();down()});addEventListener('pointerup',()=>{if(tab==='timer')up()});
+// algs
+const COL={y:'#ffd642','.':'#1b1f33',g:'#34d17b',r:'#ff5a5f',b:'#3d8bff',o:'#ff9f43'};
+function svg(p){let s='<svg viewBox="0 0 100 100">';const r=(x,y,w,h,k,rx)=>s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${COL[p[k]]}"/>`;
+ for(let i=0;i<9;i++)r(21+(i%3)*20,21+(i/3|0)*20,18,18,i,4.5);
+ for(let k=0;k<3;k++){const q=21+k*20;r(q,10,18,6,9+k,3);r(q,84,18,6,12+k,3);r(10,q,6,18,15+k,3);r(84,q,6,18,18+k,3)}return s+'</svg>'}
+function grid(id,data,pre){$('#'+id).innerHTML=data.map(d=>`<div class="c" data-n="${(pre+' '+d[0]+(pre==='PLL'?' perm':'')).toLowerCase()}" data-t="${pre}|${d[3]}">${svg(d[1])}<div class="n">${pre==='PLL'?d[0]+' Perm':pre+' '+d[0]}</div><code>${d[2]}</code></div>`).join('')}
+const TAGS=['All','OLL','PLL','Dot','Line','L-shape','Cross','Edges only','Corners only','Adjacent swap','Diagonal swap','G perms'];let tag='All';
+$('#chips').innerHTML=TAGS.map(t=>`<button class="chip${t==='All'?' on':''}">${t}</button>`).join('');
+function filt(){const v=$('#algs .q').value.trim().toLowerCase();document.querySelectorAll('#algs .c').forEach(c=>{c.hidden=!((tag==='All'||c.dataset.t.split('|').includes(tag))&&(!v||c.dataset.n.includes(v)))});['goll','gpll'].forEach(id=>{const g=$('#'+id);g.previousElementSibling.hidden=!g.querySelector('.c:not([hidden])')})}
+$('#chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;tag=b.textContent;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));filt()};
+$('#algs .q').oninput=filt;
+grid('goll',OLL,'OLL');grid('gpll',PLL,'PLL');
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.tab;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+ ['timer','algs'].forEach(t=>$('#'+t).hidden=t!==tab)};
+newScr();render();
+</script></body></html>
